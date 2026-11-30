@@ -19,87 +19,70 @@ module decoder(
 );
     logic [3:0] opcode;
     assign opcode = instruction[15:12];
+    assign rd_addr = instruction[11:8];
+    assign rs_addr = instruction[7:4];
+    assign rt_addr = instruction[3:0];
+    assign imm = instruction[7:0];
+
+    localparam logic [3:0] NOP = 4'b0000,
+        BR = 4'b00001,
+        CMP = 4'b0010,
+        ADD = 4'b0011,
+        SUB = 4'b0100,
+        MUL = 4'b0101,
+        DIV = 4'b0110,
+        LDR = 4'b0111,
+        STR = 4'b1000,
+        CONST = 4'b1001,
+        RET = 4'b1111;
 
     always_comb begin
-        rs_addr = 4'b00;
-        rt_addr = 4'b00;
-        rd_addr = 4'b00;
-        imm = 8'b00;
-        alu_op = 2'b00;
-        out_sel = 1'b0;
-        w_sel = 2'b00;
-        reg_we = 1'b0;
-        is_branch = 1'b0;
-        br_nzp = 3'b00;
-        mem_read= 1'b0;
-        mem_write = 1'b0;
-        nzp_we = 1'b0;
-        ret = 1'b0;
+        {alu_op, w_sel, out_sel, reg_we, mem_read, mem_write, is_branch, nzp_we, ret} = '0; // Default
 
         case (opcode)
-            4'b0000: ;
-            4'b0001: begin
+            NOP: ;
+            BR: begin
                 is_branch = 1'b1;
                 br_nzp = instruction[11:9];
                 imm = instruction[7:0];
             end
-            4'b0010: begin
+            CMP: begin
                 out_sel = 1'b1;
                 nzp_we = 1'b1;
-                rs_addr = instruction[7:4];
-                rt_addr = instruction[3:0];
             end
-            4'b0011: begin
+            ADD: begin
                 alu_op = 2'b00;
-                rd_addr = instruction[11:8];
-                rs_addr = instruction[7:4];
-                rt_addr = instruction[3:0];
                 w_sel = 2'b00;
                 reg_we = 1'b1;
             end
-            4'b0100: begin
+            SUB: begin
                 alu_op = 2'b01;
-                rd_addr = instruction[11:8];
-                rs_addr = instruction[7:4];
-                rt_addr = instruction[3:0];
                 w_sel = 2'b00;
                 reg_we = 1'b1;
             end
-            4'b0101: begin
+            MUL: begin
                 alu_op = 2'b10;
-                rd_addr = instruction[11:8];
-                rs_addr = instruction[7:4];
-                rt_addr = instruction[3:0];
                 w_sel = 2'b00;
                 reg_we = 1'b1;
             end
-            4'b0110: begin
+            DIV: begin
                 alu_op = 2'b11;
-                rd_addr = instruction[11:8];
-                rs_addr = instruction[7:4];
-                rt_addr = instruction[3:0];
                 w_sel = 2'b00;
                 reg_we = 1'b1;
             end
-            4'b0111: begin
+            LDR: begin
                 mem_read = 1'b1;
                 reg_we = 1'b1;
-                w_sel = 2'b01;
-                rd_addr = instruction[11:8];
-                rs_addr = instruction[7:4];             
+                w_sel = 2'b01;          
             end
-            4'b1000: begin
+            STR: begin
                 mem_write = 1'b1;
-                rs_addr = instruction[7:4];
-                rt_addr = instruction[3:0];
             end
-            4'b1001: begin
+            CONST: begin
                 reg_we = 1'b1;
-                rd_addr = instruction[11:8];
-                imm = instruction[7:0];
                 w_sel = 2'b10;
             end
-            4'b1111: ret = 1'b1;
+            RET: ret = 1'b1;
             default: ;
         endcase
     end
