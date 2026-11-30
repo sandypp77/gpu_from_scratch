@@ -8,8 +8,8 @@ INSTRUCTIONS = {
     "DIV":  (0b0110, ["rd", "rs", "rt"]),
     "LDR":  (0b0111, ["rd", "rs"]),
     "STR":  (0b1000, ["rs", "rt"]),
-    "CONST":(0b1001, ["rd", "imm8"]),
-    "RET":  (0b1111, []),
+    "CONST":(0b1001, ["rd", "imm"]),
+    "RET":  (0b1111, []),                             
 }
 
 SHIFT = {
