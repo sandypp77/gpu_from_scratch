@@ -1,13 +1,16 @@
 `default_nettype none
 
 module core #(
-    parameter int NUM_THREADS = 4
+    parameter int NUM_THREADS = 4,
+    parameter int NUM_PARAMS = 4
 ) (
     input   logic   clk,
     input   logic   reset,
 
     input   logic   core_start,
     input   logic   [7:0]   block_id,
+
+    input   logic   [NUM_PARAMS-1:0][7:0]   params,
 
     input   logic   prog_mem_ready,
     input   logic   [15:0]  prog_mem_rdata,
@@ -23,7 +26,7 @@ module core #(
     output  logic   [NUM_THREADS-1:0][7:0]  data_mem_wdata   
 );
     localparam IDLE = 3'd0, FETCH = 3'd1, DECODE = 3'd2, REQUEST = 3'd3, WAIT = 3'd4, EXECUTE = 3'd5, UPDATE = 3'd6, DONE = 3'd7;
-    localparam WSEL_ALU = 2'd0, WSEL_LSU = 2'd1, WSEL_IMM = 2'd2;
+    localparam WSEL_ALU = 2'd0, WSEL_LSU = 2'd1, WSEL_IMM = 2'd2, WSEL_LDP = 2'd3;
     logic [7:0] imm8;
     logic fetcher_done, ret, mem_write, mem_read, alu_sel, is_branch;
     logic reg_we, nzp_we, pc_update, reg_update;
@@ -137,14 +140,19 @@ module core #(
             );
 
             logic [7:0] out;
-            always_comb begin
-                case (out_sel)
-                    WSEL_LSU: out = lsu_out[i];
-                    WSEL_IMM: out = imm8;
-                    default: out = alu_out[i];
-                endcase
-            end
-
+            // always_comb begin
+            //     case (out_sel)
+            //         WSEL_LSU: out = lsu_out[i];
+            //         WSEL_IMM: out = imm8;
+            //         WSEL_LDP: out = params[imm8[1:0]];
+            //         default: out = alu_out[i];
+            //     endcase
+            // end
+            
+            assign out = (out_sel == WSEL_LSU) ? lsu_out[i]         : 
+                         (out_sel == WSEL_IMM) ? imm8               :       
+                         (out_sel == WSEL_LDP) ? params[imm8[1:0]]  :
+                                                 alu_out[i]; 
             assign rd_val[i] = out;
         end
     endgenerate

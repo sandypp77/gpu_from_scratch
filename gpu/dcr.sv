@@ -1,18 +1,30 @@
 `default_nettype none
 
-module dcr(
+module dcr #(
+    parameter int NUM_PARAMS = 4
+)(
     input   logic   clk,
     input   logic   reset,
 
     input   logic   dcr_we,
-    input   logic [7:0]    dcr_data,
-    output  logic [7:0]    dcr_rdata
+    input   logic [7:0]     dcr_data,
+    input   logic [7:0]     dcr_addr,
+
+    output  logic [7:0]     thread_count,
+    output  logic [NUM_PARAMS-1:0][7:0]  params
 );  
     always_ff @(posedge clk) begin
         if(reset) begin
-            dcr_rdata <= 8'd0;
+            thread_count <= 8'd0;
+            params <= '0;
         end else if (dcr_we) begin
-            dcr_rdata <= dcr_data;
+            if (dcr_addr == 8'd0)
+                thread_count <= dcr_data;
+            for (int i = 0; i < NUM_PARAMS; i++) begin
+                if (dcr_addr == 8'(i + 1)) begin
+                    params[i] <= dcr_data;
+                end 
+            end
         end
     end
 

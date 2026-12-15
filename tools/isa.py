@@ -9,6 +9,7 @@ INSTRUCTIONS = {
     "LDR":  (0b0111, ["rd", "rs"]),
     "STR":  (0b1000, ["rs", "rt"]),
     "CONST":(0b1001, ["rd", "imm"]),
+    "LDP":  (0b1010, ["rd", "imm"]),
     "RET":  (0b1111, []),                             
 }
 

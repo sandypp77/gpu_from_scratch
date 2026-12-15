@@ -5,10 +5,10 @@ from pathlib import Path
 
 PROG_CHANNELS = 1
 DATA_CHANNELS = 4
-LATENCY = 10                     # ticks memory takes to answer (try 1 and 10 too)
+LATENCY = 2                     # ticks memory takes to answer (try 1 and 10 too)
 
-KERNEL = Path(__file__).parent.parent / "kernels" / "matadd_16.hex"   # the kernel folder
-BASE_A, BASE_B, BASE_C = 0, 16, 32                                    # <- your CONSTs
+KERNEL = Path(__file__).parent.parent / "kernels" / "matadd.hex"   # the kernel folder
+BASE_A, BASE_B, BASE_C = 0, 4, 8                                    # <- your CONSTs
 
 
 def load_hex(path, size=256):

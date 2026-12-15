@@ -35,6 +35,7 @@ module decoder(
         LDR = 4'b0111,
         STR = 4'b1000,
         CONST = 4'b1001,
+        LDP = 4'b1010,
         RET = 4'b1111;
 
     always_comb begin
@@ -76,6 +77,10 @@ module decoder(
             CONST: begin
                 reg_we = 1'b1;
                 out_sel = 2'b10;
+            end
+            LDP: begin
+                reg_we = 1'b1;
+                out_sel = 2'b11;
             end
             RET: ret = 1'b1;
             default: ;

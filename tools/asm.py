@@ -68,7 +68,7 @@ def encode(text, labels, lineno):
 
 
 def assemble(lines):
-    threads, data, labels, program = 1, [], {}, []
+    threads, params, data, labels, program = 1, [], [], {}, []
 
     for lineno, raw in enumerate(lines, start=1):
         line = raw.split(";")[0].strip()          # drop comments
@@ -76,6 +76,9 @@ def assemble(lines):
             continue
         if line.startswith(".threads"):
             threads = int(line.split()[1])
+            continue
+        if line.startswith(".params"):
+            params = [int(t) for t in line.split()[1:]]      # each must be 0–255
             continue
         if line.startswith(".data"):
             for tok in line.split()[1:]:
@@ -99,10 +102,10 @@ def assemble(lines):
         raise AsmError(f"program has {len(words)} lines, max {PROGRAM_SIZE}")
     if len(data) > DATA_SIZE:
         raise AsmError(f".data has {len(data)} values, max {DATA_SIZE}")
-    return words, data, threads, program
+    return words, data, threads, program, params
 
 
-def write_outputs(out_dir, words, data, threads):
+def write_outputs(out_dir, words, data, threads, params):
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "program.hex"), "w") as f:
         f.writelines(f"{w:04X}\n" for w in words)
@@ -111,6 +114,8 @@ def write_outputs(out_dir, words, data, threads):
         f.writelines(f"{v:02X}\n" for v in memory)
     with open(os.path.join(out_dir, "threads.txt"), "w") as f:
         f.write(f"{threads}\n")
+    with open(os.path.join(out_dir, "params.txt"), "w") as f:
+        f.writelines(f"{p}\n" for p in params)
 
 
 def main():
@@ -120,10 +125,10 @@ def main():
     with open(src) as f:
         lines = f.readlines()
     try:
-        words, data, threads, program = assemble(lines)
+        words, data, threads, program, params = assemble(lines)
     except AsmError as e:
         sys.exit(f"{src}: {e}")
-    write_outputs(out_dir, words, data, threads)
+    write_outputs(out_dir, words, data, threads, params)
 
     for addr, (w, (_, text)) in enumerate(zip(words, program)):
         print(f"{addr:3}  {w:04X}  {text}")

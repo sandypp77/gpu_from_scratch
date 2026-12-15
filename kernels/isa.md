@@ -67,7 +67,5 @@ DIV => Rd = Rs / Rt
 CONST => Rd = IMM8
 STP
 
-
-
-
+# (Upgrade) Add LDP in kernel with row: opcode, format, meaning, edge case
 

@@ -4,14 +4,17 @@ module gpu #(
     parameter int NUM_THREADS = 4,
     parameter int NUM_CORES = 2,
     parameter int PROG_CHANNELS = 1,
-    parameter int DATA_CHANNELS = 8
+    parameter int DATA_CHANNELS = 8,
+    parameter int NUM_PARAMS = 4
 ) (
     input   logic   clk,
     input   logic   reset,
 
     input   logic   dcr_we,
-    input   logic   [7:0]  dcr_data,
+    input   logic   [7:0]   dcr_data,
     input   logic   start,
+
+    input   logic   [7:0]   dcr_addr,
 
     input   logic   [PROG_CHANNELS-1:0]  prog_mem_ready,
     input   logic   [PROG_CHANNELS-1:0][15:0]  prog_mem_rdata,
@@ -27,6 +30,7 @@ module gpu #(
     output  logic   [DATA_CHANNELS-1:0][7:0] data_mem_wdata
 );
     logic [7:0] thread_count;
+    logic [NUM_PARAMS-1:0][7:0] params;
     logic [NUM_CORES-1:0] core_start, core_done, core_reset;
     logic [NUM_CORES-1:0][7:0] core_block_id;
     
@@ -38,12 +42,14 @@ module gpu #(
     logic [NUM_CORES-1:0][NUM_THREADS-1:0][7:0] mem_rdata_for_lsu;
     logic [NUM_CORES-1:0][NUM_THREADS-1:0][7:0] lsu_addr, lsu_wdata;
 
-    dcr u_dcr(
+    dcr #(.NUM_PARAMS(NUM_PARAMS)) u_dcr (
         .clk    (clk),
         .reset  (reset),
         .dcr_we (dcr_we),
+        .dcr_addr   (dcr_addr),
         .dcr_data   (dcr_data),
-        .dcr_rdata  (thread_count)
+        .thread_count   (thread_count),
+        .params         (params)
     );
 
     dispatcher #(.NUM_THREADS(NUM_THREADS), .NUM_CORES(NUM_CORES)) u_dispatcher (
@@ -95,11 +101,12 @@ module gpu #(
     genvar c;
     generate
         for (c = 0; c < NUM_CORES; c++) begin
-            core #(.NUM_THREADS(NUM_THREADS)) u_core(
+            core #(.NUM_THREADS(NUM_THREADS), .NUM_PARAMS(NUM_PARAMS)) u_core(
                 .clk    (clk),
                 .reset  (reset | core_reset[c]),
                 .block_id   (core_block_id[c]),
                 .core_start (core_start[c]),
+                .params     (params),
                 .prog_mem_ready (mem_ready_for_fetch[c]),
                 .prog_mem_rdata (mem_rdata_for_fetch[c]),
                 .data_mem_ready (mem_ready_for_lsu[c]),
