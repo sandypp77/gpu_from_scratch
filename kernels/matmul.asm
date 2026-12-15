@@ -42,9 +42,9 @@ MUL R12, R11, R10   ; a * b
 ADD R5, R5, R12     ; sum = sum + a * b
 
 ADD R6, R6, R1      ; k += 1
-CMP R7, R6          ; k vs N
+CMP R6, R7          ; k vs N
 BRn LOOP
 
-ADD R13, R0, R4     ; box of C[i]
-STR R13, R5         ; memory[R13] = R5
+ADD R10, R0, R4     ; box of C[i]
+STR R10, R5         ; memory[R10] = R5
 RET 

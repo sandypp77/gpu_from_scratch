@@ -23,9 +23,10 @@ module decoder(
     assign rs_addr = instruction[7:4];
     assign rt_addr = instruction[3:0];
     assign imm = instruction[7:0];
+    assign br_nzp = instruction[11:9];
 
     localparam logic [3:0] NOP = 4'b0000,
-        BR = 4'b00001,
+        BR = 4'b0001,
         CMP = 4'b0010,
         ADD = 4'b0011,
         SUB = 4'b0100,
@@ -41,11 +42,7 @@ module decoder(
 
         case (opcode)
             NOP: ;
-            BR: begin
-                is_branch = 1'b1;
-                br_nzp = instruction[11:9];
-                imm = instruction[7:0];
-            end
+            BR: is_branch = 1'b1;
             CMP: begin
                 out_sel = 1'b1;
                 nzp_we = 1'b1;
@@ -75,9 +72,7 @@ module decoder(
                 reg_we = 1'b1;
                 w_sel = 2'b01;          
             end
-            STR: begin
-                mem_write = 1'b1;
-            end
+            STR: mem_write = 1'b1;
             CONST: begin
                 reg_we = 1'b1;
                 w_sel = 2'b10;

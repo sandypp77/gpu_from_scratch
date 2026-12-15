@@ -9,7 +9,6 @@ Data memory	256 slots, 8 bits each	Where A, B and C live
 Program memory	256 slots, 16 bits each	Where the kernel lives
 Memory layout	A at 0–7, B at 8–15, C at 16–23	So the kernel knows where to look
 
-
 # Add
 i = blockIdx * blockDim
 i = i + threadIdx
