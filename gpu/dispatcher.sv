@@ -8,21 +8,21 @@ module dispatcher #(
     input   logic   reset,
     
     input   logic   start,
-    input   logic   [7:0]   thread_count,
+    input   logic   [15:0]   thread_count,
     input   logic   [NUM_CORES-1:0] core_done,
     
     output  logic   gpu_done,
     output  logic   [NUM_CORES-1:0] core_start,
-    output  logic   [NUM_CORES-1:0][7:0] core_block_id,
+    output  logic   [NUM_CORES-1:0][15:0] core_block_id,
     output  logic   [NUM_CORES-1:0] core_reset
 );
     localparam IDLE = 2'd0, RUNNING = 2'd1, DONE = 2'd2;
     logic [1:0] state;
-    logic [7:0] total_blocks, blocks_done, blocks_dispatched;
-    logic [7:0] blocks_finished, blocks_next;
+    logic [15:0] total_blocks, blocks_done, blocks_dispatched;
+    logic [15:0] blocks_finished, blocks_next;
 
     assign gpu_done = (state == DONE);
-    assign total_blocks = 8'((thread_count + NUM_THREADS - 1) / NUM_THREADS);
+    assign total_blocks = 16'((32'(thread_count) + NUM_THREADS - 1) / NUM_THREADS);
 
     always_ff @(posedge clk) begin
         if (reset) begin
@@ -45,12 +45,12 @@ module dispatcher #(
                             if (blocks_next < total_blocks) begin
                                 core_start[c] <= 1'b1;
                                 core_block_id[c] <= blocks_next;
-                                blocks_next = blocks_next + 8'd1;
+                                blocks_next = blocks_next + 16'd1;
                             end 
                         end else if (core_done[c] && core_start[c]) begin
                             core_reset[c] <= 1'b1;
                             core_start[c] <= 1'b0;
-                            blocks_finished = blocks_finished + 8'd1;
+                            blocks_finished = blocks_finished + 16'd1;
                         end
                     end
 

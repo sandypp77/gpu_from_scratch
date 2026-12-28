@@ -11,7 +11,7 @@ module decoder(
     output  logic [1:0]     out_sel,
     output  logic           reg_we,
     output  logic           is_branch,
-    output  logic [2:0]     br_nzp,
+    output  logic [2:0]     br_nzp, 
     output  logic           mem_read,
     output  logic           mem_write,
     output  logic           nzp_we,

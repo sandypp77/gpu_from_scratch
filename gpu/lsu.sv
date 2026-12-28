@@ -1,24 +1,27 @@
 `default_nettype none
 
-module lsu (
+module lsu #(
+    parameter int DATA_BITS = 32,
+    parameter int ADDR_BITS = 16
+)(
     input   logic   clk,
     input   logic   reset,
 
-    input   logic   [7:0]   rs_val,
-    input   logic   [7:0]   rt_val,
+    input   logic   [DATA_BITS-1:0]   rs_val,
+    input   logic   [DATA_BITS-1:0]   rt_val,
     input   logic   [2:0]   core_state,
     input   logic   mem_write,
     input   logic   mem_read,
 
     input   logic   data_mem_ready,
-    input   logic   [7:0]   data_mem_rdata,
+    input   logic   [DATA_BITS-1:0]   data_mem_rdata,
 
     output  logic   data_mem_read_valid,
     output  logic   data_mem_write_valid,
-    output  logic   [7:0]   data_mem_addr,
-    output  logic   [7:0]   data_mem_wdata,
+    output  logic   [ADDR_BITS-1:0]   data_mem_addr,
+    output  logic   [DATA_BITS-1:0]   data_mem_wdata,
 
-    output  logic   [7:0]   lsu_out,
+    output  logic   [DATA_BITS-1:0]   lsu_out,
     output  logic   lsu_done
 );
     localparam IDLE = 2'd0, RUNNING = 2'd1, DONE = 2'd2;
@@ -26,7 +29,7 @@ module lsu (
 
     assign data_mem_read_valid = (mem_read && state == RUNNING);
     assign data_mem_write_valid = (mem_write && state == RUNNING);
-    assign data_mem_addr = rs_val;
+    assign data_mem_addr = rs_val[ADDR_BITS-1:0];
     assign data_mem_wdata = rt_val;
     assign lsu_done = (state == DONE);
     

@@ -3,7 +3,8 @@
 module controller #(
     parameter int NUM_CONSUMERS = 8,
     parameter int NUM_CHANNELS = 4,
-    parameter int DATA_BITS = 8,
+    parameter int DATA_BITS = 32,
+    parameter int ADDR_BITS = 16,
     parameter int WRITE_ENABLE = 1
 ) (
     input   logic   clk,
@@ -11,14 +12,14 @@ module controller #(
 
     input   logic [NUM_CONSUMERS-1:0]   c_read_valid,
     input   logic [NUM_CONSUMERS-1:0]   c_write_valid,
-    input   logic [NUM_CONSUMERS-1:0][7:0]  c_addr,
+    input   logic [NUM_CONSUMERS-1:0][ADDR_BITS-1:0]  c_addr,
     input   logic [NUM_CONSUMERS-1:0][DATA_BITS-1:0]    c_wdata,
     input   logic [NUM_CHANNELS-1:0]    m_ready,
     input   logic [NUM_CHANNELS-1:0][DATA_BITS-1:0] m_rdata,
 
     output  logic [NUM_CHANNELS-1:0]    m_read_valid,
     output  logic [NUM_CHANNELS-1:0]    m_write_valid,
-    output  logic [NUM_CHANNELS-1:0][7:0]   m_addr,
+    output  logic [NUM_CHANNELS-1:0][ADDR_BITS-1:0]   m_addr,
     output  logic [NUM_CHANNELS-1:0][DATA_BITS-1:0] m_wdata,
     output  logic [NUM_CONSUMERS-1:0]   c_ready,
     output  logic [NUM_CONSUMERS-1:0][DATA_BITS-1:0]    c_rdata 
