@@ -3,6 +3,7 @@
 module gpu #(
     parameter int NUM_THREADS = 4,
     parameter int NUM_CORES = 2,
+    parameter int NUM_WARPS = 4,
     parameter int PROG_CHANNELS = 1,
     parameter int DATA_CHANNELS = 8,
     parameter int NUM_PARAMS = 4,
@@ -41,9 +42,9 @@ module gpu #(
     logic [NUM_CORES-1:0][15:0] mem_rdata_for_fetch;
     logic [NUM_CORES-1:0][ADDR_BITS-1:0] fetch_addr;
 
-    logic [NUM_CORES-1:0][NUM_THREADS-1:0] lsu_read_valid, lsu_write_valid, mem_ready_for_lsu;
-    logic [NUM_CORES-1:0][NUM_THREADS-1:0][DATA_BITS-1:0] mem_rdata_for_lsu, lsu_wdata;
-    logic [NUM_CORES-1:0][NUM_THREADS-1:0][ADDR_BITS-1:0] lsu_addr;
+    logic [NUM_CORES-1:0][NUM_WARPS-1:0][NUM_THREADS-1:0] lsu_read_valid, lsu_write_valid, mem_ready_for_lsu;
+    logic [NUM_CORES-1:0][NUM_WARPS-1:0][NUM_THREADS-1:0][DATA_BITS-1:0] mem_rdata_for_lsu, lsu_wdata;
+    logic [NUM_CORES-1:0][NUM_WARPS-1:0][NUM_THREADS-1:0][ADDR_BITS-1:0] lsu_addr;
 
     logic [NUM_CORES-1:0] icache_ready, icache_read_valid;
     logic [NUM_CORES-1:0][ADDR_BITS-1:0] icache_addr;
@@ -59,7 +60,7 @@ module gpu #(
         .params         (params)
     );
 
-    dispatcher #(.NUM_THREADS(NUM_THREADS), .NUM_CORES(NUM_CORES)) u_dispatcher (
+    dispatcher #(.NUM_THREADS(NUM_THREADS * NUM_WARPS), .NUM_CORES(NUM_CORES)) u_dispatcher (
         .clk    (clk),
         .reset  (reset),
         .start  (start),
@@ -88,7 +89,7 @@ module gpu #(
         .c_rdata    (mem_rdata_for_fetch)
     );
 
-    controller #(.NUM_CONSUMERS(NUM_CORES * NUM_THREADS), .NUM_CHANNELS(DATA_CHANNELS), .DATA_BITS(DATA_BITS), .ADDR_BITS(ADDR_BITS), .WRITE_ENABLE(1)) u_data_controller(
+    controller #(.NUM_CONSUMERS(NUM_CORES * NUM_WARPS * NUM_THREADS), .NUM_CHANNELS(DATA_CHANNELS), .DATA_BITS(DATA_BITS), .ADDR_BITS(ADDR_BITS), .WRITE_ENABLE(1)) u_data_controller(
         .clk    (clk),
         .reset  (reset),
         .c_read_valid   (lsu_read_valid),
@@ -108,7 +109,7 @@ module gpu #(
     genvar c;
     generate
         for (c = 0; c < NUM_CORES; c++) begin
-            icache #(.LINES(256), .ADDR_BITS(ADDR_BITS)) u_icache(
+            icache #(.LINES(32), .ADDR_BITS(ADDR_BITS)) u_icache(
                 .clk    (clk),
                 .reset  (reset),
                 .icache_valid (fetch_read_valid[c]),
@@ -119,9 +120,9 @@ module gpu #(
                 .mem_rdata_for_fetch    (mem_rdata_for_fetch[c]),
                 .icache_addr    (icache_addr[c]),
                 .icache_read_valid  (icache_read_valid[c])
-            );
+            );  
 
-            core #(.NUM_THREADS(NUM_THREADS), .NUM_PARAMS(NUM_PARAMS), .DATA_BITS(DATA_BITS), .ADDR_BITS(ADDR_BITS)) u_core(
+            core #(.NUM_THREADS(NUM_THREADS), .NUM_WARPS(NUM_WARPS), .NUM_PARAMS(NUM_PARAMS), .DATA_BITS(DATA_BITS), .ADDR_BITS(ADDR_BITS)) u_core(
                 .clk    (clk),
                 .reset  (reset | core_reset[c]),
                 .block_id   (core_block_id[c]),

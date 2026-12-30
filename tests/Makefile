@@ -7,6 +7,7 @@ VERILOG_SOURCES = $(SRC)/alu.sv $(SRC)/register.sv $(SRC)/pc.sv \
                   $(SRC)/scheduler.sv $(SRC)/core.sv \
                   $(SRC)/dcr.sv $(SRC)/dispatcher.sv $(SRC)/controller.sv $(SRC)/gpu.sv
 VERILOG_SOURCES += $(SRC)/icache.sv
+VERILOG_SOURCES += $(SRC)/warp.sv
 COMPILE_ARGS += -g2012
 
 COCOTB_TOPLEVEL     ?= gpu
