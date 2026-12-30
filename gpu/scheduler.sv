@@ -20,6 +20,7 @@
         localparam IDLE = 3'd0, FETCH = 3'd1, DECODE = 3'd2, REQUEST = 3'd3, WAIT = 3'd4, EXECUTE = 3'd5, UPDATE = 3'd6, DONE = 3'd7;
         logic picked;
         logic [$clog2(NUM_WARPS)-1:0] warp_next;
+        logic [NUM_WARPS-1:0] warp_in_prepare;
 
         assign done = (core_state == DONE);
 
@@ -30,42 +31,59 @@
             warp_next = '0; 
             
             for (int i = 0; i < NUM_WARPS; i++) begin
-                if (warp_ready[i] && !picked) begin
+                if (warp_ready[i] && !warp_in_prepare[i] && !picked) begin
                     picked = 1'b1;
-                    warp_next = i[$clog2(NUM_WARPS)-1:0]; 
+                    warp_next = i[$clog2(NUM_WARPS)-1:0];
                 end 
             end
         end
 
-        // Start the picked warp
-        always_comb begin
-            start_warp = '0;
-            if (core_state == REQUEST) start_warp[active_warp] = 1'b1;
-        end
+        // Start the picked warp   
+        // always_comb begin
+        //     start_warp = '0;
+        //     if (core_state == REQUEST) start_warp[active_warp] = 1'b1;
+        // end
 
         always_ff @(posedge clk) begin
             if (reset) begin
                 core_state <= IDLE;
                 active_warp <= '0; 
+                start_warp <= '0;
+                warp_in_prepare <= '0;
             end else begin
-                case (core_state) 
-                    IDLE: if (start) core_state <= FETCH;
-                    FETCH: if (fetcher_done) core_state <= DECODE;
-                    DECODE: begin
-                        core_state <= REQUEST;
+                start_warp <= '0;
+                warp_in_prepare <= warp_in_prepare & ~start_warp;
 
-                        // ---
-                        // Use this if not using the combinational Start picked warp
-                        // ---
-                        // start_warp[active_warp] <= 1'b1;
-                        // core_state <= REQUEST;
+                case (core_state) 
+                    IDLE: if (start) begin
+                        core_state <= FETCH;
+                        warp_in_prepare[active_warp] <= 1'b1; // Prepare warp for the first time
                     end
-                    REQUEST: core_state <= WAIT;
+                    FETCH: if (fetcher_done) begin
+                        start_warp[active_warp] <= 1'b1;
+                        if (picked) begin
+                            active_warp <= warp_next;
+                            warp_in_prepare[warp_next] <= 1'b1;
+                        end else core_state <= WAIT;
+
+                    end
+                    // DECODE: begin
+                    //     core_state <= REQUEST;
+                    //     warp_in_prepare[active_warp] <= 1'b0;
+
+                    //     // ---
+                    //     // Use this if not using the combinational Start picked warp
+                    //     // ---
+                    //     // start_warp[active_warp] <= 1'b1;
+                    //     // core_state <= REQUEST;
+                    // end
+                    // REQUEST: core_state <= WAIT;
                     WAIT: begin
                         if (&warp_done) core_state <= DONE;
                         else if (picked) begin
                             active_warp <= warp_next;
                             core_state <= FETCH;
+                            warp_in_prepare[warp_next] <= 1'b1; // the next warp enters Prepare (New warp continuously)
                         end
 
                         // ------------------

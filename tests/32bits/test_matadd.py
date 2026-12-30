@@ -7,7 +7,7 @@ PROG_CHANNELS = 1
 DATA_CHANNELS = 8
 LATENCY = 10                     # ticks memory takes to answer (try 1 and 10 too)
 
-KERNEL = Path(__file__).parent.parent.parent / "kernels" / "32bits" / "matadd_10000.hex"   # the kernel folder
+KERNEL = Path(__file__).parent.parent.parent / "kernels" / "32bits" / "matadd_1000.hex"   # the kernel folder
 
 def load_hex(path, size=65536):
     words = [int(w, 16) for w in path.read_text().split()]

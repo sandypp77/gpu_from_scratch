@@ -131,7 +131,18 @@ module core #(
             d_ret[active_warp] <= ret;
         end
 
-        if (core_state == REQUEST) alu_warp <= active_warp;
+        // for (int i = 0; i < NUM_WARPS; i++) begin
+        //     if (start_warp[i]) alu_warp <= i[$clog2(NUM_WARPS)-1:0];
+        // end
+    end
+
+    always_comb begin
+        alu_warp = 1'b0;
+        for (int i = 0; i < NUM_WARPS; i++) begin
+            if (warp_state[i] == UPDATE && !d_mem_read[i] && !d_mem_write[i]) begin
+                alu_warp = i[$clog2(NUM_WARPS)-1:0];
+            end
+        end
     end
 
     genvar w, t;
